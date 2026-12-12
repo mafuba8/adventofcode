@@ -6,8 +6,12 @@
 # That valid path always starts and end on the "middle point" of the left, resp. right border. This is also true
 # at each recursion step.
 #
-# The idea is then that we gradually replace each 19x19 room blueprint by a single tile. This tile is a mini graph
+# The idea is then that we gradually replace each 19x19 room map by a single tile. This tile is a mini graph
 # of only four corners 'U', 'D', 'L', 'R' that have edge weights corresponding to the shortest path in the room.
+#
+# In every recursion, we build up a graph out of the room map and the tileset of the previous
+# iteration and the weights according to their weights. Then we shrink down that graph into
+# a new tile, and put all tiles into a tileset to use for the next depth.
 #
 import math
 import re
