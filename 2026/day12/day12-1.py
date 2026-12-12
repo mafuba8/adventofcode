@@ -171,7 +171,7 @@ if __name__ == '__main__':
 
     # Mundane maps only have the tiles '#' and '.', where the former no edges and the latter has all with weight 1.
     tile_set[0] = {'#': {'U': {}, 'D': {}, 'L': {}, 'R': {}},
-                  '.': {'U': {'D': 1, 'L': 1, 'R': 1}, 'D': {'U': 1, 'L': 1, 'R': 1},
+                   '.': {'U': {'D': 1, 'L': 1, 'R': 1}, 'D': {'U': 1, 'L': 1, 'R': 1},
                         'L': {'U': 1, 'D': 1, 'R': 1}, 'R': {'U': 1, 'D': 1, 'L': 1}}}
 
     # Build the rooms at recursion depth 0 using the mundane blueprints.
@@ -183,7 +183,8 @@ if __name__ == '__main__':
 
     NUM_RECURSIONS = 8
     max_depth = NUM_RECURSIONS + 2
-    # The first recursion as counted by the puzzle is one we have built each room and replaced T them.
+    # The first recursion as counted by the puzzle happen once we have built each room (depth 0)
+    # and replaced them in T (depth 1).
     for depth in range(2, max_depth + 1):
         tile_set[depth] = {}
         for room_name in schematic:
