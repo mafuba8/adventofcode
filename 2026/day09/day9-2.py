@@ -26,15 +26,15 @@ CONNECTORS = {'#': (), '.': ('U', 'D', 'L', 'R'),
               'F': ('D', 'R'), '7': ('D', 'L'),
               'L': ('U', 'R'), 'J': ('U', 'L')}
 OPPOSITE_DIR = {'U': 'D', 'D': 'U', 'L': 'R', 'R': 'L'}
-TRACES_LEAVE_DIRECTION = {'|': {'U': 'U', 'D': 'D'}, '-': {'L': 'L', 'R': 'R'},
-                          'F': {'U': 'R', 'L': 'D'}, '7': {'U': 'L', 'R': 'D'},
-                          'L': {'D': 'R', 'L': 'U'}, 'J': {'D': 'L', 'R': 'U'}}
+TRACE_LEAVE_DIRECTION = {'|': {'U': 'U', 'D': 'D'}, '-': {'L': 'L', 'R': 'R'},
+                         'F': {'U': 'R', 'L': 'D'}, '7': {'U': 'L', 'R': 'D'},
+                         'L': {'D': 'R', 'L': 'U'}, 'J': {'D': 'L', 'R': 'U'}}
 
 
 def parse_input(file_name: str) -> Board:
     """Parses the input into a dict of xy-coords: chars."""
     mainboard_dict = {}
-    with open(INPUT_FILE) as file:
+    with open(file_name) as file:
         for row_num, row in enumerate(file.readlines()):
             for col_num, c in enumerate(row.strip()):
                 mainboard_dict[(row_num, col_num)] = c
@@ -117,10 +117,10 @@ def fill_board(board: Board) -> Board:
     added_traces = True
     while added_traces:
         added_traces = False
-        for xy in [p for p in board if board[p] == '.']:
-            t = find_trace(xy, board)
-            if t is not None:
-                board[xy] = t
+        for v in [p for p in board if board[p] == '.']:
+            trace = find_trace(v, board)
+            if trace is not None:
+                board[v] = trace
                 added_traces = True
     return board
 
@@ -129,45 +129,47 @@ def find_loop(position: Point, board: Board) -> int|None:
     """Checks if there is a loop in the given board that starts at this position. Returns the length of the
     loop, if it exists, or None, if there is no loop."""
     path = []
+    # Choose a random direction from the starting position.
     if position in board and board[position] in '|-F7LJ':
         direction = CONNECTORS[board[position]][0]
     else:
         return None
 
+    # Walk along the path, updating the current position and direction depending on the current trace.
     while True:
         if position in path:
-            return len(path)
+            return len(path)  # Loop found.
 
+        # Update current position.
         x, y = position
         neighbors = {'U': (x - 1, y), 'D': (x + 1, y), 'L': (x, y - 1), 'R': (x, y + 1)}
         next_pos = neighbors[direction]
 
+        # Find current trace and update positions and directions.
         if next_pos in board:
             trace = board[next_pos]
         else:
-            return None
+            return None  # We have left the board.
 
         if trace in '.#':
-            return None  # loop cannot end in '.' or '#'.
-
+            return None  # Loop cannot end in '.' or '#'.
         if trace in '|-F7LJ':
-            if direction in TRACES_LEAVE_DIRECTION[trace]:
+            if direction in TRACE_LEAVE_DIRECTION[trace]:
                 path.append(position)
                 position = next_pos
-                direction = TRACES_LEAVE_DIRECTION[trace][direction]
+                direction = TRACE_LEAVE_DIRECTION[trace][direction]
             else:
                 return None
 
 
 def fully_repair(board: Board) -> Board:
     """Fully repairs the given board, causing its traces to form one single loop."""
-    target_loop_size = len([xy for xy in board if board[xy] != '#'])
-
+    target_loop_size = len([p for p in board if board[p] != '#'])
 
     while True:
-        # For each spot with '.', try every possible and see if the filled-up board will have a loop.
-        vertices = {xy for xy in board if board[xy] == '.'}
-        print(f'A total of {len(vertices)} spots need to be filled with the right traces...')
+        # For each spot with '.', try every possible trace and see if the filled-up board will have a loop.
+        vertices = {p for p in board if board[p] == '.'}
+        print(f'We need to fill in {len(vertices)} spots with the right traces...')
         for v in vertices:
             working_traces = []
             for trace in possible_traces(v, board):
@@ -179,8 +181,6 @@ def fully_repair(board: Board) -> Board:
                 # Check if the resulting board has a loop.
                 if l := find_loop(v, test_board):
                     # The only loop that is allowed is one where we get around the whole board.
-                    if l > 18_000:
-                        print(f"  loop size: {l}")
                     if l == target_loop_size:
                         return test_board
                 else:
