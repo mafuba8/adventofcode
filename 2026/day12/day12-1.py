@@ -10,7 +10,7 @@
 # of only four corners 'U', 'D', 'L', 'R' that have edge weights corresponding to the shortest path in the room.
 #
 # In every recursion, we build up a graph out of the room map and the tileset of the previous
-# iteration and the weights according to their weights. Then we shrink down that graph into
+# iteration and the weights according to their shortest distances. Then we shrink down that graph into
 # a new tile, and put all tiles into a tileset to use for the next depth.
 #
 import math
@@ -42,23 +42,23 @@ def parse_input(file_name: str) -> Schematic:
 
     input_schematic = {}
     with open(file_name) as file:
-        room_name = ''
+        rname = ''
         row_num = 0
         for line in file.readlines():
             if 'Room' in line:
                 s = re_room.search(line)
                 assert s is not None
-                room_name = s.group(1)
-                input_schematic[room_name] = {'mun': {}, 'rec': {}}
+                rname = s.group(1)
+                input_schematic[rname] = {'mun': {}, 'rec': {}}
 
             elif line == '\n':
                 row_num = 0
 
             else:
                 if '.' in line or '#' in line:
-                    room = input_schematic[room_name]['mun']
+                    room = input_schematic[rname]['mun']
                 else:
-                    room = input_schematic[room_name]['rec']
+                    room = input_schematic[rname]['rec']
                 for col_num, c in enumerate(line.strip()):
                     room[(row_num, col_num)] = c
                 row_num += 1
@@ -110,7 +110,7 @@ def a_star(start_vertex: Vertex, end_vertex: Vertex, graph: Graph) -> int | None
     f_score = {start_vertex: h(start_vertex)}
 
     while len(open_set) > 0:
-        # Find the node with the lowest f-score.
+        # Find the vertex with the lowest f-score.
         current = start_vertex
         current_f = math.inf
         for vertex in open_set:

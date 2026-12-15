@@ -20,7 +20,7 @@ CONNECTORS = {'#': (), '.': ('U', 'D', 'L', 'R'),
 def parse_input(file_name: str) -> Board:
     """Parses the input into a dict of xy-coords: chars."""
     mainboard_dict = {}
-    with open(INPUT_FILE) as file:
+    with open(file_name) as file:
         for row_num, row in enumerate(file.readlines()):
             for col_num, c in enumerate(row.strip()):
                 mainboard_dict[(row_num, col_num)] = c
@@ -103,10 +103,10 @@ def fill_board(board: Board) -> Board:
     added_traces = True
     while added_traces:
         added_traces = False
-        for xy in [p for p in board if board[p] == '.']:
-            t = find_trace(xy, board)
-            if t is not None:
-                board[xy] = t
+        for coord in [p for p in board if board[p] == '.']:
+            tr = find_trace(coord, board)
+            if tr is not None:
+                board[coord] = tr
                 added_traces = True
     return board
 

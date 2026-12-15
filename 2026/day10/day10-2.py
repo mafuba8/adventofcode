@@ -200,8 +200,8 @@ if __name__ == '__main__':
     for r in input_regions[:]:
         # Build the map-graph from the region.
         graph = build_mapgraph(r)
-        robot_coordinates = [v for v in r if r[v] == '@']
-        shelter_coordinates = [v for v in r if r[v] == 'S']
+        robot_coordinates = [xy for xy in r if r[xy] == '@']
+        shelter_coordinates = [xy for xy in r if r[xy] == 'S']
 
         # Build multipoints for robots and shelters, and the heuristics.
         robot_multi = []

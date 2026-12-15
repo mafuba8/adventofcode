@@ -6,9 +6,12 @@
 # INPUT_FILE = '../examples/example_02.txt'
 INPUT_FILE = '../inputs/input_02.txt'
 
-# Parse input into a string of instructions.
-with open(INPUT_FILE) as file:
-    program = file.readline().strip()
+
+def parse_input(file_name: str) -> str:
+    """Parse input into a string of instructions."""
+    with open(file_name) as file:
+        program = file.readline().strip()
+    return program
 
 
 def find_distance(instr: str, state: str) -> int:
@@ -27,12 +30,16 @@ def find_distance(instr: str, state: str) -> int:
     return step_count
 
 
-# Run through program and add up the distances at each step.
-total_distance = 0
-cur_state = 'r'
-for instruction in program:
-    distance = find_distance(instruction, cur_state)
-    total_distance += distance
-    cur_state = instruction
+if __name__ == '__main__':
+    # Parse input into a string.
+    input_program = parse_input(INPUT_FILE)
 
-print(f"Total distance travelled: {total_distance}")
+    # Run through program and add up the distances at each step.
+    total_distance = 0
+    cur_state = 'r'
+    for instruction in input_program:
+        distance = find_distance(instruction, cur_state)
+        total_distance += distance
+        cur_state = instruction
+
+    print(f"Total distance travelled: {total_distance}")

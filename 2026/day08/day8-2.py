@@ -28,29 +28,34 @@ import re
 # INPUT_FILE = '../examples/example_08.txt'
 INPUT_FILE = '../inputs/input_08.txt'
 
-# Regexes for parsing the input.
-re_seed = re.compile(r'^Seed:\s([a-z]+)$')
-re_pwstart = re.compile(r'^Password\sstart:\s(\d+)$')
-re_pwlength = re.compile(r'^Password\slength:\s(\d+)$')
 
-# Obtain the three variables from the input.
-password_seed = ''
-password_start = 0
-password_length = 0
-with open(INPUT_FILE) as file:
-    for line in file.readlines():
-        if 'Seed' in line:
-            search = re_seed.search(line)
-            if search:
-                password_seed = search.group(1)
-        elif 'start' in line:
-            search = re_pwstart.search(line)
-            if search:
-                password_start = int(search.group(1))
-        elif 'length' in line:
-            search = re_pwlength.search(line)
-            if search:
-                password_length = int(search.group(1))
+def parse_input(file_name: str) -> tuple[str, int, int]:
+    """Parse input into a tuple."""
+    # Regexes for parsing the input.
+    re_seed = re.compile(r'^Seed:\s([a-z]+)$')
+    re_pwstart = re.compile(r'^Password\sstart:\s(\d+)$')
+    re_pwlength = re.compile(r'^Password\slength:\s(\d+)$')
+
+    # Obtain the three variables from the input.
+    seed = ''
+    start_idx = 0
+    length = 0
+    with open(file_name) as file:
+        for line in file.readlines():
+            if 'Seed' in line:
+                search = re_seed.search(line)
+                if search:
+                    seed = search.group(1)
+            elif 'start' in line:
+                search = re_pwstart.search(line)
+                if search:
+                    start_idx = int(search.group(1))
+            elif 'length' in line:
+                search = re_pwlength.search(line)
+                if search:
+                    length = int(search.group(1))
+
+    return seed, start_idx, length
 
 
 @functools.cache
@@ -87,13 +92,17 @@ def find_character(idx: int, seed: str) -> str:
     return find_character(S - 1 + k, seed)
 
 
-# Adjust the password start.
-password_start += 100_000_000_000_000
+if __name__ == '__main__':
+    # Parse input.
+    password_seed, password_start, password_length = parse_input(INPUT_FILE)
 
-# Find the characters for the password.
-password = ''
-for i in range(password_start, password_start + password_length):
-    # Note: the numbers in the input assume 1-indexing.
-    password += find_character(i-1, password_seed)
+    # Adjust the password start.
+    password_start += 100_000_000_000_000
 
-print(f'The password is: {password}')
+    # Find the characters for the password.
+    password = ''
+    for i in range(password_start, password_start + password_length):
+        # Note: the numbers in the input assume 1-indexing.
+        password += find_character(i - 1, password_seed)
+
+    print(f'The password is: {password}')

@@ -6,14 +6,14 @@
 # INPUT_FILE = '../examples/example_04b.txt'
 INPUT_FILE = '../inputs/input_04.txt'
 
-# Parse input into a list of strings.
-barcodes = []
-with open(INPUT_FILE) as file:
-    for line in file.readlines():
-        barcodes.append(line.strip())
 
-# Merge the barcodes into a single long barcode.
-the_barcode = ''.join(barcodes)
+def parse_input(file_name: str) -> list[str]:
+    """Parse input into a list of strings."""
+    barcodes = []
+    with open(file_name) as file:
+        for line in file.readlines():
+            barcodes.append(line.strip())
+    return barcodes
 
 
 def is_partial_match(seq: str, code: str) -> bool:
@@ -85,17 +85,24 @@ def try_full_match(p_match: str, code: str) -> str|None:
     return new_match
 
 
-# Run through all partial matches and try to see if we can fill them into fully working matches.
-# We are then interested in the smallest such match.
-smallest_match = the_barcode
-for partial_match in find_partial_matches(the_barcode):
-    p = try_full_match(partial_match, the_barcode)
+if __name__ == '__main__':
+    # Parse input into a list of barcodes.
+    barcode_list = parse_input(INPUT_FILE)
 
-    if p is not None:
-        if len(p) < len(smallest_match):
-            smallest_match = p
+    # Merge the barcodes into a single long barcode.
+    the_barcode = ''.join(barcode_list)
+
+    # Run through all partial matches and try to see if we can fill them into fully working matches.
+    # We are then interested in the smallest such match.
+    smallest_match = the_barcode
+    for partial_match in find_partial_matches(the_barcode):
+        p = try_full_match(partial_match, the_barcode)
+
+        if p is not None:
+            if len(p) < len(smallest_match):
+                smallest_match = p
 
 
-print(f'The smallest match is:')
-print(smallest_match)
-print(f'of length: {len(smallest_match)}')
+    print(f'The smallest match is:')
+    print(smallest_match)
+    print(f'of length: {len(smallest_match)}')

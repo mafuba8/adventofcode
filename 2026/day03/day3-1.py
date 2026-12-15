@@ -7,20 +7,23 @@ from itertools import product
 # INPUT_FILE = '../examples/example_03d.txt'
 INPUT_FILE = '../inputs/input_03.txt'
 
-# Parse input into a set of xy-coords.
-trees = set()
-with open(INPUT_FILE) as file:
-    for x, row in enumerate(file.readlines()):
-        for y, c in enumerate(row):
-            if c == '#':
-                trees.add((x, y))
-
 Point = tuple[int, int]
 
-def is_square(p1: Point, p2: Point) -> bool:
+
+def parse_input(file_name: str) -> set[Point]:
+    """Parse input into a set of xy-coords."""
+    trees = set()
+    with open(file_name) as file:
+        for x, row in enumerate(file.readlines()):
+            for y, c in enumerate(row):
+                if c == '#':
+                    trees.add((x, y))
+    return trees
+
+
+def is_square(p1: Point, p2: Point, trees: set[Point]) -> bool:
     """Checks if the given two points form a grid-aligned square
      with them as diagonally opposite corners."""
-    global trees
     x1, y1 = p1
     x2, y2 = p2
     if x1 != x2 and y1 != y2:
@@ -36,14 +39,18 @@ def is_square(p1: Point, p2: Point) -> bool:
     return False
 
 
-# Run through all pairs of points and check if they form a square.
-rect_count = 0
-squares = []
-for c1, c2 in product(trees, trees):
-    if is_square(c1, c2):
-        rect_count += 1
+if __name__ == '__main__':
+    # Parse input into a set of xy-coords.
+    tree_set = parse_input(INPUT_FILE)
 
-# Every square gets counted four times.
-unique_rect_count = rect_count // 4
+    # Run through all pairs of points and check if they form a square.
+    rect_count = 0
+    squares = []
+    for c1, c2 in product(tree_set, tree_set):
+        if is_square(c1, c2, tree_set):
+            rect_count += 1
 
-print(f"Number of unique rectangles: {unique_rect_count}")
+    # Every square gets counted four times.
+    unique_rect_count = rect_count // 4
+
+    print(f"Number of unique rectangles: {unique_rect_count}")

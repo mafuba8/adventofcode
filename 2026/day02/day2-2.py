@@ -6,10 +6,13 @@
 # INPUT_FILE = '../examples/example_02.txt'
 INPUT_FILE = '../inputs/input_02.txt'
 
-# Parse input into a list of characters.
-with open(INPUT_FILE) as file:
-    line = file.readline().strip()
-    program = list(line)
+
+def parse_input(file_name: str) -> list[str]:
+    """Parse input into a list of characters."""
+    with open(file_name) as file:
+        line = file.readline().strip()
+        program = list(line)
+    return program
 
 
 def find_distance(instr: str, state: str) -> int:
@@ -43,16 +46,20 @@ def find_longest_instr(prog: list[str], state: str) -> tuple[str, int]:
     return max_instr, max_d
 
 
-# Build up a new program by repeatedly finding and removing the longest instruction.
-rearranged = []
-total_distance = 0
-cur_state = 'r'
-while len(program) > 0:
-    instruction, distance = find_longest_instr(program, cur_state)
-    rearranged.append(instruction)
-    program.remove(instruction)
-    cur_state = instruction
-    total_distance += distance
+if __name__ == '__main__':
+    # Parse input into a string.
+    input_program = parse_input(INPUT_FILE)
 
-print(f'Rearranged program: {''.join(rearranged)}')
-print(f'Maximum distance: {total_distance}')
+    # Build up a new program by repeatedly finding and removing the longest instruction.
+    rearranged = []
+    total_distance = 0
+    cur_state = 'r'
+    while len(input_program) > 0:
+        instruction, distance = find_longest_instr(input_program, cur_state)
+        rearranged.append(instruction)
+        input_program   .remove(instruction)
+        cur_state = instruction
+        total_distance += distance
+
+    print(f'Rearranged program: {''.join(rearranged)}')
+    print(f'Maximum distance: {total_distance}')

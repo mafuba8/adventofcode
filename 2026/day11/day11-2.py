@@ -22,7 +22,7 @@ INF = float("inf")
 Interval = tuple[int, int]
 
 def parse_input(file_name: str):
-    """Parses the input into a program."""
+    """Parses the input into a list of functions."""
     re_op_plus = re.compile(r'^acc\s=\sacc\s\+\s(-?\d+).*$')
     re_op_minus = re.compile(r'^acc\s=\s(-?\d+)\s-\sacc.*$')
     re_cond_less = re.compile(r'^.*if\sacc\s<\s(-?\d+)$')
@@ -105,17 +105,17 @@ def reverse_intervals(out_intervals: list[Interval], instruction) -> list[Interv
 
 
 if __name__ == '__main__':
+    # Parse input into a list of functions.
     program = parse_input(INPUT_FILE)
 
     # Apply the program steps in reverse and find all the intervals.
     program.reverse()
     acc_intervals = [(2026, 2027)]
     for instr in program[:]:
-        arith, cond = instr
         acc_intervals = reverse_intervals(acc_intervals, instr)
 
     num_of_location_ids = 0
-    for a, b in acc_intervals:
-        num_of_location_ids += b - a
+    for start, end in acc_intervals:
+        num_of_location_ids += end - start
 
     print(f'Number of location ID that produce the item number 2026: {num_of_location_ids}')

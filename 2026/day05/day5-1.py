@@ -7,11 +7,14 @@ from itertools import product
 # INPUT_FILE = '../examples/example_05.txt'
 INPUT_FILE = '../inputs/input_05.txt'
 
-# Parse into a list of buttons (the text on them).
-buttons = []
-with open(INPUT_FILE) as file:
-    for s in file.readline().strip().split(' '):
-        buttons.append(s[1:-1])
+
+def parse_input(file_name: str) -> list[str]:
+    """Parse into a list of buttons (the text on them)."""
+    buttons = []
+    with open(file_name) as file:
+        for s in file.readline().strip().split(' '):
+            buttons.append(s[1:-1])
+    return buttons
 
 
 def use_button(button: str, screen: str) -> str:
@@ -54,15 +57,19 @@ def use_button(button: str, screen: str) -> str:
         raise Exception(f'Unknown button: {button}')
 
 
-# Run through all combinations of buttons and see what the screen will look like.
-possible_numbers = set()
-for b1, b2, b3 in product(buttons, buttons, buttons):
-    state = '0'
-    state = use_button(b1, state)
-    state = use_button(b2, state)
-    state = use_button(b3, state)
-    print(f'Button [{b1}][{b2}][{b3}]: {state}')
-    possible_numbers.add(int(state))
+if __name__ == '__main__':
+    # Parse input into a list of buttons.
+    button_list = parse_input(INPUT_FILE)
 
-print(f"Number of possible states: {len(possible_numbers)}")
-print(f"Their sum: {sum(possible_numbers)}")
+    # Run through all combinations of buttons and see what the screen will look like.
+    possible_numbers = set()
+    for b1, b2, b3 in product(button_list, button_list, button_list):
+        state = '0'
+        state = use_button(b1, state)
+        state = use_button(b2, state)
+        state = use_button(b3, state)
+        print(f'Button [{b1}][{b2}][{b3}]: {state}')
+        possible_numbers.add(int(state))
+
+    print(f"Number of possible states: {len(possible_numbers)}")
+    print(f"Their sum: {sum(possible_numbers)}")

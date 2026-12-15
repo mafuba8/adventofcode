@@ -9,11 +9,14 @@ import functools
 # INPUT_FILE = '../examples/example_04a.txt'
 INPUT_FILE = '../inputs/input_04.txt'
 
-# Parse input into a list of strings.
-barcodes = []
-with open(INPUT_FILE) as file:
-    for line in file.readlines():
-        barcodes.append(line.strip())
+
+def parse_input(file_name: str) -> list[str]:
+    """Parse input into a list of strings."""
+    barcodes = []
+    with open(file_name) as file:
+        for line in file.readlines():
+            barcodes.append(line.strip())
+    return barcodes
 
 
 def check_sequence(seq: str, code: str) -> bool:
@@ -63,18 +66,24 @@ def min_instructions(seq: str, code: str) -> str|None:
         for s in possible_seq:
             if len(s) == m:
                 return s
+    return None
 
-# Run through all the barcodes and find minimal sequences for them.
-# Note: Minimal sequences are not necessarily unique, but their length is.
-total_count = 0
-for barcode in barcodes:
-    min_seq = min_instructions('', barcode)
 
-    # 'None' should not be possible here.
-    assert min_seq is not None
-    min_seq_length = len(min_seq)
-    total_count += min_seq_length
+if __name__ == '__main__':
+    # Parse input into a list of barcodes.
+    barcode_list = parse_input(INPUT_FILE)
 
-    print(f'Barcode {barcode}: One minimal sequence is "{min_seq}" (Length: {min_seq_length}).')
+    # Run through all the barcodes and find minimal sequences for them.
+    # Note: Minimal sequences are not necessarily unique, but their length is.
+    total_count = 0
+    for barcode in barcode_list:
+        min_seq = min_instructions('', barcode)
 
-print(f"Total number of required instructions: {total_count}.")
+        # 'None' should not be possible here.
+        assert min_seq is not None
+        min_seq_length = len(min_seq)
+        total_count += min_seq_length
+
+        print(f'Barcode {barcode}: One minimal sequence is "{min_seq}" (Length: {min_seq_length}).')
+
+    print(f"Total number of required instructions: {total_count}.")

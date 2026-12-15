@@ -2,26 +2,29 @@
 # Advent of Code 2026 - Day 3, Part 2
 # Benedikt Otto
 #
-# Not the most efficient way to handle squares.
-from itertools import product, combinations
+# Not the most efficient way to handle squares...
+from itertools import combinations
 
 # INPUT_FILE = '../examples/example_03d.txt'
 INPUT_FILE = '../inputs/input_03.txt'
 
-# Parse input into a set of xy-coords.
-trees = set()
-with open(INPUT_FILE) as file:
-    for x, row in enumerate(file.readlines()):
-        for y, c in enumerate(row):
-            if c == '#':
-                trees.add((x, y))
-
 Point = tuple[int, int]
+
+
+def parse_input(file_name: str) -> set[Point]:
+    """Parse input into a set of xy-coords."""
+    trees = set()
+    with open(file_name) as file:
+        for x, row in enumerate(file.readlines()):
+            for y, c in enumerate(row):
+                if c == '#':
+                    trees.add((x, y))
+    return trees
+
 
 def diag_square(p1: Point, p2: Point, p3: Point) -> Point|None:
     """Given three points, calculates the fourth point if they can form a square.
     Otherwise, it returns None."""
-    global trees
     if p1 == p2 or p1 == p3 or p2 == p3:
         return None
 
@@ -53,14 +56,18 @@ def diag_square(p1: Point, p2: Point, p3: Point) -> Point|None:
     return p4
 
 
-# Run through all triples of points to figure out all the possible squares.
-squares = []
-for c1, c2, c3 in combinations(trees, 3):
-    # Calculate the fourth point and check if it is one of the trees.
-    c4 = diag_square(c1, c2, c3)
-    if c4 is not None and c4 in trees:
-        square = {c1, c2, c3, c4}
-        if square not in squares:
-            squares.append(square)
+if __name__ == '__main__':
+    # Parse input into a set of xy-coords.
+    tree_set = parse_input(INPUT_FILE)
 
-print(f"Number of unique squares: {len(squares)}")
+    # Run through all triples of points to figure out all the possible squares.
+    squares = []
+    for c1, c2, c3 in combinations(tree_set, 3):
+        # Calculate the fourth point and check if it is one of the trees.
+        c4 = diag_square(c1, c2, c3)
+        if c4 is not None and c4 in tree_set:
+            square = {c1, c2, c3, c4}
+            if square not in squares:
+                squares.append(square)
+
+    print(f"Number of unique squares: {len(squares)}")

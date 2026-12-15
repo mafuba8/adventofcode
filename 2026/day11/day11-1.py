@@ -44,6 +44,7 @@ def parse_input(file_name: str):
 
 
 if __name__ == '__main__':
+    # Parse input into a list of instructions.
     program = parse_input(INPUT_FILE)
 
     acc = 2026
