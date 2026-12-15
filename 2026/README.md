@@ -77,5 +77,5 @@ list of short descriptions and tags of each exercise.
 - Day 12: **Unfathomable Workshop**
 	- *Path finding in a giant workshop defined by recursive schematics.*
 	- P1: Find the shortest path from the left side to the right side.
-	- P2: Count all squares.
+	- P2: No exercise because it only requires you to have obtained 23 stars.
 	- `2-dimensional`, `path finding`, `recursive`, `a-star algorithm`, `specific input`, `difficult`, `favourite`
